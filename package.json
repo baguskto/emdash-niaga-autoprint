@@ -1,0 +1,110 @@
+{
+	"name": "emdash-niaga-autoprint",
+	"version": "0.1.0",
+	"description": "Print station for EmDash commerce (Niaga): shipping label stickers, packing slips, invoices, packing lists and a printer test sheet in 4x6 in, 100x150 mm, A6 and A4 multi-up, with an exactly-once auto print queue fed by order.paid and shipment.booked.",
+	"license": "MIT",
+	"author": "Bagus Kurnianto Labamu",
+	"type": "module",
+	"sideEffects": false,
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/baguskto/emdash-niaga-autoprint.git"
+	},
+	"homepage": "https://github.com/baguskto/emdash-niaga-autoprint#readme",
+	"bugs": "https://github.com/baguskto/emdash-niaga-autoprint/issues",
+	"keywords": [
+		"emdash",
+		"emdash-plugin",
+		"ecommerce",
+		"indonesia",
+		"niaga",
+		"printing",
+		"shipping-label",
+		"thermal-printer",
+		"barcode",
+		"code128",
+		"qr-code",
+		"invoice",
+		"packing-slip"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		},
+		"./runtime": {
+			"types": "./dist/plugin.d.ts",
+			"import": "./dist/plugin.js"
+		},
+		"./admin": {
+			"types": "./dist/admin/index.d.ts",
+			"import": "./dist/admin/index.js"
+		},
+		"./documents": {
+			"types": "./dist/documents/index.d.ts",
+			"import": "./dist/documents/index.js"
+		},
+		"./queue": {
+			"types": "./dist/queue/index.d.ts",
+			"import": "./dist/queue/index.js"
+		},
+		"./migrations/*": "./migrations/*",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"dist",
+		"src",
+		"migrations",
+		"docs/**/*.md",
+		"CHANGELOG.md",
+		"README.md",
+		"README.id.md",
+		"LICENSE"
+	],
+	"engines": {
+		"node": ">=22"
+	},
+	"packageManager": "pnpm@11.9.0",
+	"scripts": {
+		"gen": "node scripts/gen-migrations.mjs",
+		"build": "node scripts/gen-migrations.mjs --check && rm -rf dist && tsc -p tsconfig.build.json",
+		"typecheck": "node scripts/gen-migrations.mjs --check && tsc -p tsconfig.json",
+		"test": "vitest run",
+		"docs:shots": "tsx scripts/screenshots.ts",
+		"check:scan": "tsx scripts/check-print-scan.ts",
+		"prepack": "rm -rf dist && tsc -p tsconfig.build.json"
+	},
+	"peerDependencies": {
+		"emdash": ">=1.7.0 <1.9.0",
+		"emdash-niaga-commerce-contracts": "^0.2.0",
+		"react": "^19.0.0"
+	},
+	"peerDependenciesMeta": {
+		"react": {
+			"optional": true
+		}
+	},
+	"dependencies": {
+		"uqr": "^0.1.3"
+	},
+	"devDependencies": {
+		"@resvg/resvg-js": "^2.6.2",
+		"@types/node": "^26.6.11",
+		"@types/pngjs": "^6.0.5",
+		"@types/react": "^19.2.0",
+		"@zxing/library": "^0.23.0",
+		"emdash": "1.7.0",
+		"emdash-niaga-commerce": "github:baguskto/emdash-niaga-commerce#46a8405dd777a5e2a8d03e563481415c6c90bce1&path:packages/core",
+		"emdash-niaga-commerce-contracts": "^0.2.0",
+		"playwright-core": "^1.65.2",
+		"pngjs": "^7.0.0",
+		"react": "19.2.4",
+		"react-dom": "19.2.4",
+		"tsx": "^4.23.15",
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.2"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

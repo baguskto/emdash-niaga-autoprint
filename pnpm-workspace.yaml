@@ -1,0 +1,18 @@
+allowBuilds:
+  # The integration tests run against the commerce core from GitHub until it is on npm; pnpm builds it on install.
+  "emdash-niaga-commerce@https://codeload.github.com/baguskto/emdash-niaga-commerce/tar.gz/46a8405dd777a5e2a8d03e563481415c6c90bce1#path:packages/core": true
+  "@resvg/resvg-js": false
+  esbuild: true
+minimumReleaseAgeExclude:
+  # Our own packages: a release of the family must install the day it is published.
+  - emdash-niaga-commerce
+  - emdash-niaga-commerce-contracts
+  - emdash-niaga-payment-mayar
+  - emdash-niaga-shipping-biteship
+  - emdash-niaga-autoprint
+  - '@emdash-cms/admin@1.7.0'
+  - '@emdash-cms/auth@1.7.0'
+  - '@emdash-cms/blocks@1.7.0'
+  - '@emdash-cms/gutenberg-to-portable-text@1.7.0'
+  - emdash@1.7.0
+  - playwright-core@1.65.2
