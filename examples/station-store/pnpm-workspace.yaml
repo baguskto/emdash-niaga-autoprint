@@ -2,7 +2,9 @@
 allowBuilds:
   esbuild: true
   workerd: true
-  "emdash-niaga-commerce@https://codeload.github.com/baguskto/emdash-niaga-commerce/tar.gz/46a8405dd777a5e2a8d03e563481415c6c90bce1#path:packages/core": true
+  "emdash-niaga-commerce@https://codeload.github.com/baguskto/emdash-niaga-commerce/tar.gz/16690e92a34e58edf67e85fd33b9a15b348a3136#path:packages/core": true
+  "emdash-niaga-commerce-contracts@https://codeload.github.com/baguskto/emdash-niaga-commerce/tar.gz/16690e92a34e58edf67e85fd33b9a15b348a3136#path:packages/contracts": true
+  emdash-niaga-commerce@https://codeload.github.com/baguskto/emdash-niaga-commerce/tar.gz/46a8405dd777a5e2a8d03e563481415c6c90bce1#path:packages/core: set this to true or false
 minimumReleaseAgeExclude:
   - emdash-niaga-commerce
   - emdash-niaga-commerce-contracts

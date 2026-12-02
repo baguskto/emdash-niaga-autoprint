@@ -16,8 +16,8 @@
 		"astro": "7.4.14",
 		"emdash": "1.7.0",
 		"emdash-niaga-autoprint": "file:../..",
-		"emdash-niaga-commerce": "github:baguskto/emdash-niaga-commerce#46a8405dd777a5e2a8d03e563481415c6c90bce1&path:packages/core",
-		"emdash-niaga-commerce-contracts": "^0.2.0",
+		"emdash-niaga-commerce": "github:baguskto/emdash-niaga-commerce#16690e92a34e58edf67e85fd33b9a15b348a3136&path:packages/core",
+		"emdash-niaga-commerce-contracts": "github:baguskto/emdash-niaga-commerce#16690e92a34e58edf67e85fd33b9a15b348a3136&path:packages/contracts",
 		"react": "19.2.4",
 		"react-dom": "19.2.4"
 	},
