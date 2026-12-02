@@ -5,7 +5,7 @@ stickers, packing slips, invoices and packing lists, printed by hand or automati
 4 x 6 in, 100 x 150 mm, A6, and four per A4 or US letter sheet. Ported from FaRaQueen's print code, in production since
 30 Nov 2026. Bahasa Indonesia: [README.id.md](README.id.md).
 
-**Status: in development, not on npm yet.** Install it from GitHub (below).
+**Status: 0.1.0.** Needs `emdash-niaga-commerce` 0.1.1 or later and `emdash-niaga-commerce-contracts` `^0.3.0`.
 
 ![The Auto-print station inside the EmDash admin: paused, two labels waiting, the print history of every station](docs/screenshots/station-desktop.png)
 
@@ -37,19 +37,23 @@ providers. More: [four per A4 sheet](docs/screenshots/a4-4up.png), [packing slip
   from the commerce core's transactional outbox, delivered at least once.
 - **No carrier calls:** order data and the carrier's label data come through the contracts' `OrderDocumentSource`,
   which the commerce core implements.
-- **Reprint mark:** every print is recorded; the next copy of a label says REPRINT #2.
+- **Reprint mark:** every print is recorded, by the station and in the commerce core (`recordPrint`, server side, no
+  browser call to core); the next copy of a label says REPRINT #2.
+- **Public links only:** the tracking QR on stickers, slips and invoices is core's `publicTrackingUrl` (the store's
+  order lookup, no access token), and a packing slip names the courier the buyer chose ("JNE Reguler").
 - **PrintNode:** a connector stub behind a capability flag (off by default).
 - **Languages:** English and Indonesian for documents and admin pages; more through `addLanguage()`.
 
 ## Install
 
 ```bash
-pnpm add github:baguskto/emdash-niaga-autoprint emdash-niaga-commerce-contracts
+pnpm add emdash-niaga-autoprint emdash-niaga-commerce-contracts
 ```
 
-pnpm 10 and later build a GitHub package (it compiles on install) only when allowed, and hold back fresh releases. The
-first install stops and prints the exact `allowBuilds` line to add (it names the commit); add it and the release-age
-exclusions to `pnpm-workspace.yaml`, then install again:
+To try an unreleased commit, install `github:baguskto/emdash-niaga-autoprint#<commit>` instead. pnpm 10 and later build
+a GitHub package (it compiles on install) only when allowed, and hold back fresh releases. The first install stops and
+prints the exact `allowBuilds` line to add (it names the commit); add it and the release-age exclusions to
+`pnpm-workspace.yaml`, then install again:
 
 ```yaml
 allowBuilds:
@@ -85,7 +89,7 @@ The pages appear in the admin under **Niaga**: *Auto-print* and *Print documents
 | `defaultPaper` | `"100x150mm"` | Label paper a new station starts with |
 | `d1Binding` | `"DB"` | D1 binding shared with EmDash and the commerce core |
 | `migrations` | `"auto"` | `"auto"` creates the `niaga_print_*` tables on first use; `"manual"` expects them in deploy |
-| `reportToCore` | `true` | After a label prints, the station page tells the commerce core, so the order leaves "ready to print" |
+| `reportToCore` | `true` | After a document prints, the station records it in the commerce core, server side (`recordPrint`, contracts 0.3), so the order leaves "ready to print" and core counts the label copy |
 | `printnode` | off | `{ enabled, apiKeyEnv, printerId }`, the PrintNode connector stub |
 
 For the deploy-step mode, `migrationScript()` from `emdash-niaga-autoprint/queue` returns the SQL for
@@ -109,7 +113,7 @@ print station subscription "print-station:auto-queue"
   -> niaga_print_queue (one row per document, doc_key dedupes repeated events)
 station page (every 5 s) -> station/claim -> INSERT ... SELECT into niaga_print_jobs (job_key UNIQUE)
   -> OrderDocumentSource (core: order data + carrier LabelData) -> template -> HTML page -> hidden frame -> print()
-  -> station/complete -> core's "printed" mark
+  -> station/complete -> OrderDocumentSource.recordPrint (core, server side): order leaves "ready to print"
 ```
 
 | Table | Purpose |
@@ -163,7 +167,7 @@ dot of thermal bleed, and a negative control that must fail), and an integration
 library and mock providers.
 
 [examples/station-store](examples/station-store) is an EmDash 1.7 site with the commerce core, its mock providers and
-this plugin: `scripts/station-e2e.sh` drives the station through the real admin API (19 checks), and
+this plugin: `scripts/station-e2e.sh` drives the station through the real admin API (21 checks), and
 `BASE=http://localhost:4420 pnpm docs:shots` takes the screenshots above.
 
 ## The Niaga family

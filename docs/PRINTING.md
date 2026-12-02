@@ -35,8 +35,10 @@ the commerce core keeps.
 
 **Barcodes:** Code 128 switches to set C for runs of digits (a 16-digit waybill takes 10 symbols instead of 18), and
 every bar is a whole number of printer dots: 0.5 mm (4 dots) when it fits, never below 0.25 mm (2 dots). QR codes use
-error correction M and a 4-module quiet zone. The tracking QR on a parcel is public: the carrier's tracking page, or the
-store's order page with its access token removed.
+error correction M and a 4-module quiet zone. The tracking QR on a parcel is public: the store's order lookup with the
+code filled in (the commerce core's `publicTrackingUrl`, set as "Public tracking page" in its Store settings), never the
+buyer's link with the access token. With an older core it falls back to the carrier's tracking page, or the order page
+with the token removed.
 
 ## 2. Where to print
 

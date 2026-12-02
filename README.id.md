@@ -5,7 +5,7 @@ slip kemas, invoice dan packing list, dicetak manual atau otomatis ke printer th
 100 x 150 mm, A6, dan 4 per lembar A4 atau US letter. Diporting dari kode cetak FaRaQueen yang sudah dipakai sejak
 30 Nov 2026. English: [README.md](README.md).
 
-**Status: masih dikembangkan, belum ada di npm.** Pasang dari GitHub (di bawah).
+**Status: 0.1.0.** Butuh `emdash-niaga-commerce` 0.1.1 ke atas dan `emdash-niaga-commerce-contracts` `^0.3.0`.
 
 ![Stasiun cetak otomatis di admin EmDash: dijeda, dua label menunggu, riwayat cetak semua stasiun](docs/screenshots/station-desktop.png)
 
@@ -39,19 +39,23 @@ mock. Lainnya: [4 per A4](docs/screenshots/a4-4up.png), [slip kemas](docs/screen
   outbox transaksional core, dikirim minimal sekali.
 - **Tidak memanggil kurir:** data pesanan dan data label kurir datang lewat `OrderDocumentSource` dari kontrak, yang
   diimplementasikan core.
-- **Tanda cetak ulang:** setiap cetakan dicatat; salinan berikutnya bertanda CETAK ULANG ke-2.
+- **Tanda cetak ulang:** setiap cetakan dicatat, oleh stasiun dan di core commerce (`recordPrint`, dari server, tanpa
+  panggilan browser ke core); salinan berikutnya bertanda CETAK ULANG ke-2.
+- **Hanya link publik:** QR lacak di stiker, slip dan invoice memakai `publicTrackingUrl` dari core (halaman cek pesanan
+  toko, tanpa token akses), dan slip kemas menyebut kurir pilihan pembeli ("JNE Reguler").
 - **PrintNode:** konektor stub di balik capability flag (mati secara bawaan).
 - **Bahasa:** Inggris dan Indonesia untuk dokumen dan halaman admin; bahasa lain lewat `addLanguage()`.
 
 ## Pasang
 
 ```bash
-pnpm add github:baguskto/emdash-niaga-autoprint emdash-niaga-commerce-contracts
+pnpm add emdash-niaga-autoprint emdash-niaga-commerce-contracts
 ```
 
-pnpm 10 ke atas hanya mem-build paket GitHub kalau diizinkan, dan menahan rilis yang masih baru. Instalasi pertama
-berhenti dan mencetak baris `allowBuilds` yang tepat (menyebut commit-nya); tambahkan baris itu dan pengecualian
-release-age ke `pnpm-workspace.yaml`, lalu pasang lagi:
+Untuk mencoba commit yang belum dirilis, pasang `github:baguskto/emdash-niaga-autoprint#<commit>`. pnpm 10 ke atas hanya
+mem-build paket GitHub kalau diizinkan, dan menahan rilis yang masih baru. Instalasi pertama berhenti dan mencetak baris
+`allowBuilds` yang tepat (menyebut commit-nya); tambahkan baris itu dan pengecualian release-age ke
+`pnpm-workspace.yaml`, lalu pasang lagi:
 
 ```yaml
 allowBuilds:
@@ -86,7 +90,7 @@ Halamannya muncul di admin di bawah **Niaga**: *Auto-print* dan *Print documents
 | `defaultPaper` | `"100x150mm"` | Kertas label awal stasiun baru |
 | `d1Binding` | `"DB"` | Binding D1 yang dipakai bersama EmDash dan core |
 | `migrations` | `"auto"` | `"auto"` membuat tabel `niaga_print_*` saat pertama dipakai; `"manual"` lewat langkah deploy |
-| `reportToCore` | `true` | Setelah label tercetak, halaman stasiun memberi tahu core, supaya pesanan keluar dari "siap cetak" |
+| `reportToCore` | `true` | Setelah dokumen tercetak, stasiun mencatatnya di core dari server (`recordPrint`, contracts 0.3), supaya pesanan keluar dari "siap cetak" dan core menghitung salinan label |
 | `printnode` | mati | `{ enabled, apiKeyEnv, printerId }`, konektor stub PrintNode |
 
 ## Mencetak
