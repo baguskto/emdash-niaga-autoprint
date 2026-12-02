@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { DocumentKind, PaperSize } from "emdash-niaga-commerce-contracts";
 import { KIND_SIZES } from "../documents/paper.js";
-import { api, ApiError, CORE_BASE, Field, local, Notice, Preview, printHtml, useT } from "./ui.js";
+import { api, ApiError, Field, local, Notice, Preview, printHtml, useT } from "./ui.js";
 
 interface Built {
 	html: string;
@@ -81,9 +81,8 @@ export function PrintPage() {
 		try {
 			// Record when the print starts, as FaRaQueen did: a dialog cancelled after this still counts as printed,
 			// which errs on the side of a REPRINT mark rather than two unmarked stickers.
+			// The station's API also records the prints in core (recordPrint), so the orders move on in the work queue.
 			await api("print/record", { body: { stationId: local.get("station") || null, size: built.size, documents: built.documents } });
-			const labels = built.documents.filter((d) => d.kind === "shipping_label" && d.orderId).map((d) => Number(d.orderId));
-			if (labels.length) await api("orders/action", { base: CORE_BASE, body: { action: "printed", ids: labels } }).catch(() => undefined);
 			await printHtml(built.html, frames.current, { emptyMessage: t("admin.station.error.frame_empty"), timeoutMessage: t("admin.station.error.frame_timeout") });
 			setDone(t("admin.print.recorded"));
 			await load();

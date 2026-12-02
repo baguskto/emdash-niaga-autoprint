@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { PaperSize } from "emdash-niaga-commerce-contracts";
 import { sizeFor } from "../documents/paper.js";
 import type { Candidate, JobRow, StationRow } from "../queue/index.js";
-import { ADMIN_BASE, adminLang, api, ApiError, CORE_BASE, Field, local, Notice, printHtml, useT, type Key } from "./ui.js";
+import { ADMIN_BASE, adminLang, api, ApiError, Field, local, Notice, printHtml, useT, type Key } from "./ui.js";
 
 interface StationState {
 	now: string;
@@ -114,12 +114,6 @@ export function StationPage() {
 		[id, explain],
 	);
 
-	const reportToCore = useCallback(async (job: JobRow) => {
-		if (job.kind !== "shipping_label" || !job.order_id || !latest.current?.capabilities.reportToCore) return;
-		// Core's work queue moves the order on from "ready to print"; a core without the route just answers 404.
-		await api("orders/action", { base: CORE_BASE, body: { action: "printed", ids: [Number(job.order_id)] } }).catch(() => undefined);
-	}, []);
-
 	const printNext = useCallback(async () => {
 		if (busy.current || !id || !frames.current) return;
 		busy.current = true;
@@ -139,8 +133,8 @@ export function StationPage() {
 					ok = false;
 					failure = String((e as Error)?.message ?? e);
 				}
+				// The station's API closes the job and, when it printed, records it in core (recordPrint), server side.
 				await api("station/complete", { body: { jobId: job.id, ok, error: failure } });
-				if (ok) await reportToCore(job);
 			}
 		} catch (e) {
 			setError(explain(e));
@@ -148,7 +142,7 @@ export function StationPage() {
 			busy.current = false;
 			setPrinting("");
 		}
-	}, [id, t, explain, reportToCore]);
+	}, [id, t, explain]);
 
 	const refreshing = useRef(false);
 	const refresh = useCallback(async () => {
@@ -210,7 +204,6 @@ export function StationPage() {
 				failure = String((e as Error)?.message ?? e);
 			}
 			await api("station/complete", { body: { jobId: r.job.id, ok, error: failure } });
-			if (ok) await reportToCore(r.job);
 		} catch (e) {
 			setError(explain(e));
 		} finally {

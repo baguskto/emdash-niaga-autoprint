@@ -2,7 +2,7 @@
  * Sample order documents shaped like the commerce core's OrderDocumentSource output (FaRaQueen's test store: Bailey
  * Cardi Rajut and Inner Ciput, a buyer in Bandung, a JNE booking), and a fake source over them.
  */
-import type { CommerceEvent, LabelData, OrderDocumentData, OrderDocumentSource, ShipmentDocumentData } from "emdash-niaga-commerce-contracts";
+import type { CommerceEvent, DocumentKind, LabelData, OrderDocumentData, OrderDocumentSource, ShipmentDocumentData } from "emdash-niaga-commerce-contracts";
 
 export const NOW = "2026-11-28T03:00:00.000Z";
 export const LATER = "2026-11-28T03:05:00.000Z";
@@ -29,6 +29,8 @@ export function sampleOrder(over: Partial<OrderDocumentData> & { id?: string } =
 		totalWeightGrams: 410,
 		buyerNote: "Tolong bungkus rapi, titip satpam",
 		trackingPageUrl: `${SITE}/orders/${code}?t=secret-access-token`,
+		publicTrackingUrl: `${SITE}/lacak?kode=${code}`,
+		courier: { code: "jne", serviceCode: "reg", label: "JNE Reguler" },
 		invoice: {
 			number: "INV/2026/11/0001",
 			issuedAt: NOW,
@@ -69,11 +71,26 @@ export interface FakeOrder {
 	packable?: string;
 }
 
-/** An OrderDocumentSource over fixed orders, for template and route tests. */
-export function fakeSource(orders: FakeOrder[]): OrderDocumentSource & { orders: Map<string, FakeOrder> } {
+export interface RecordedPrint {
+	orderId: string;
+	kind: DocumentKind;
+	station: string;
+	reprint: boolean;
+}
+
+/** An OrderDocumentSource over fixed orders, for template and route tests. `prints` lists what recordPrint got. */
+export function fakeSource(orders: FakeOrder[]): Required<OrderDocumentSource> & { orders: Map<string, FakeOrder>; prints: RecordedPrint[] } {
 	const map = new Map(orders.map((o) => [o.order.orderId, o]));
+	const prints: RecordedPrint[] = [];
 	return {
 		orders: map,
+		prints,
+		async recordPrint(orderId, kind, station, reprint) {
+			prints.push({ orderId, kind, station, reprint });
+			if (!map.has(orderId)) return { recorded: false, reason: "not_found" };
+			if (kind !== "shipping_label") return { recorded: false, reason: "not_tracked" };
+			return { recorded: true, printCount: prints.filter((p) => p.orderId === orderId && p.kind === kind).length };
+		},
 		async order(id) {
 			return map.get(id)?.order ?? null;
 		},

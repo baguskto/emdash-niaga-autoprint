@@ -8,7 +8,7 @@ import { qrModule, qrSvg } from "../barcodes.js";
 import { areaLine, day, esc, money, phone, stamp, streetLines } from "../format.js";
 import { flowSheet, mm } from "../paper.js";
 import { translator } from "../../i18n/index.js";
-import { courierParts } from "./label.js";
+import { orderCourier, publicTrackingUrl } from "./label.js";
 import type { DocumentInput, StationRenderOptions } from "./types.js";
 
 const small = (size: string) => size === "A6";
@@ -69,8 +69,10 @@ export function renderInvoice(data: DocumentInput, opts: StationRenderOptions): 
 		total: { amount: order.lines.reduce((s, l) => s + lineTotal(l).amount, 0), currency },
 	};
 	const label = data.shipment?.label ?? null;
-	const courier = courierParts(label);
-	const qr = order.trackingPageUrl ? qrSvg(order.trackingPageUrl, { moduleMm: qrModule(order.trackingPageUrl, compact ? 13 : 16), label: tr("doc.label.tracking_qr_aria") }) : "";
+	const courier = orderCourier(order, label);
+	// A printed invoice travels in the parcel: its QR is the public tracking link, never the buyer's token link.
+	const tracking = publicTrackingUrl(order, label);
+	const qr = tracking ? qrSvg(tracking, { moduleMm: qrModule(tracking, compact ? 13 : 16), label: tr("doc.label.tracking_qr_aria") }) : "";
 	const seller = order.seller;
 	const to = order.shipTo;
 	const logo = seller.logoUrl ? `<img class="iv-logo" src="${esc(seller.logoUrl)}" alt="${esc(seller.name)}" />` : `<span class="iv-store">${esc(seller.name)}</span>`;

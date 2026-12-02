@@ -55,14 +55,20 @@ describe("shipping label sticker", () => {
 		expect(text(html)).not.toMatch(/Rp\s?\d|IDR|36\.366|73\.366|18\.000|QRIS|INV\/2026/);
 	});
 
-	it("puts a public link behind the tracking QR: the carrier's page, else the order page without its access token", () => {
+	it("puts a public link behind the tracking QR: core's public tracking page, else the carrier's, else the order page without its token", () => {
 		const order = sampleOrder();
-		expect(publicTrackingUrl(order, { trackingUrl: "https://track.example/1612" })).toBe("https://track.example/1612");
-		expect(publicTrackingUrl(order, null)).toBe(`${SITE}/orders/${order.orderCode}`);
+		expect(publicTrackingUrl(order, { trackingUrl: "https://track.example/1612" })).toBe(`${SITE}/lacak?kode=${order.orderCode}`);
+		expect(publicTrackingUrl({ ...order, publicTrackingUrl: `${SITE}/lacak?kode=X&t=leak` }, null)).toBe(`${SITE}/lacak?kode=X`);
+		// A core before contracts 0.3 sends no public link.
+		const old = sampleOrder({ publicTrackingUrl: undefined });
+		expect(publicTrackingUrl(old, { trackingUrl: "https://track.example/1612" })).toBe("https://track.example/1612");
+		expect(publicTrackingUrl(old, null)).toBe(`${SITE}/orders/${order.orderCode}`);
 		expect(publicTrackingUrl({ trackingPageUrl: `${SITE}/o?code=FQ-1&token=x&t=y` }, null)).toBe(`${SITE}/o?code=FQ-1`);
 		const qrs = barcodesIn(renderLabel({ order, shipment: sampleShipment() }, ID)).filter((b) => b.kind === "qr").map((b) => b.value);
-		expect(qrs).toEqual(["1612281234567890", `${SITE}/orders/${order.orderCode}`]);
+		expect(qrs).toEqual(["1612281234567890", `${SITE}/lacak?kode=${order.orderCode}`]);
 		expect(qrs.join(" ")).not.toContain("secret-access-token");
+		const invoiceQr = barcodesIn(renderInvoice({ order, shipment: sampleShipment() }, { ...ID, size: "A6" })).filter((b) => b.kind === "qr").map((b) => b.value);
+		expect(invoiceQr).toEqual([`${SITE}/lacak?kode=${order.orderCode}`]);
 	});
 
 	it("encodes the waybill (Code 128 and QR) and the order code as barcodes", () => {
@@ -84,7 +90,10 @@ describe("shipping label sticker", () => {
 		expect(t).toContain("SLIP KEMAS");
 		expect(t).toContain("Jangan serahkan paket");
 		expect(html).toContain('data-doc="packing_slip"');
-		expect(barcodesIn(html).map((b) => b.value)).toEqual(["FQ-261128-0001", `${SITE}/orders/FQ-261128-0001`]);
+		expect(barcodesIn(html).map((b) => b.value)).toEqual(["FQ-261128-0001", `${SITE}/lacak?kode=FQ-261128-0001`]);
+		// The courier the buyer chose, before any booking (contracts 0.3).
+		expect(t).toMatch(/JNE\s*Reguler/);
+		expect(text(renderLabel({ order: sampleOrder({ courier: undefined }), shipment: null }, ID))).not.toMatch(/JNE/);
 		expect(renderLabel({ order: sampleOrder(), shipment: sampleShipment({ previousPrints: 2 }) }, { ...ID, slip: true })).toMatch(/data-reprint hidden/);
 	});
 

@@ -11,6 +11,7 @@ import {
 	type PrintJob,
 	type PrintStation,
 } from "emdash-niaga-commerce-contracts";
+import { reportPrinted } from "./core.js";
 import type { Db } from "./db.js";
 import { applyEvent, claimNext, completeJob, EVENT_TYPES, getStation, recordPrints, saveStation, toPrintJob, type ManualDoc } from "./queue/index.js";
 
@@ -33,6 +34,8 @@ export interface StationDeps {
 	db: () => Promise<Db>;
 	source: () => OrderDocumentSource | undefined;
 	defaultPaper?: string;
+	/** Report printed documents to core (`recordPrint`). Default true. */
+	reportToCore?: () => boolean;
 }
 
 /**
@@ -59,7 +62,8 @@ export function createPrintStation(deps: StationDeps): PrintStation {
 		},
 		async complete(jobId: string, outcome: { ok: true } | { ok: false; error: string }) {
 			const db = await deps.db();
-			await completeJob(db, Number(jobId), outcome.ok ? { ok: true } : { ok: false, error: outcome.error });
+			const r = await completeJob(db, Number(jobId), outcome.ok ? { ok: true } : { ok: false, error: outcome.error });
+			if (r.ok && r.job.status === "printed") await reportPrinted(deps.source(), r.job, deps.reportToCore?.() ?? true);
 		},
 		async recordManualPrint(kind: DocumentKind, orderIds: string[], actor: string) {
 			const db = await deps.db();
@@ -71,7 +75,8 @@ export function createPrintStation(deps: StationDeps): PrintStation {
 				if (kind === "shipping_label" && !shipment) continue; // no waybill: nothing was a label
 				docs.push({ kind, orderId, orderCode: order?.orderCode ?? null, shipmentId: shipment?.shipmentId ?? null, waybill: shipment?.label.waybill ?? null });
 			}
-			await recordPrints(db, docs, { source: "manual", station: { name: actor }, actor });
+			const jobs = await recordPrints(db, docs, { source: "manual", station: { name: actor }, actor });
+			for (const job of jobs) await reportPrinted(source, job, deps.reportToCore?.() ?? true);
 		},
 	};
 }

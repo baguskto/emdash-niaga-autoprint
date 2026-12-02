@@ -22,8 +22,9 @@ export interface NiagaAutoprintOptions {
 	/** Label paper a new station starts with. Default "100x150mm". */
 	defaultPaper?: PaperSize;
 	/**
-	 * After a label prints, the station page tells emdash-niaga-commerce through its admin API, so the order's work
-	 * queue moves on from "ready to print". Default true. Turn it off for a core without that route.
+	 * After a document prints, the station records it in emdash-niaga-commerce, server side, through the contracts'
+	 * `OrderDocumentSource.recordPrint` (contracts 0.3, core 0.1.1): the order's work queue moves on from "ready to
+	 * print" and core counts the label copy. Default true. A core without `recordPrint` is skipped.
 	 */
 	reportToCore?: boolean;
 	/** PrintNode connector stub, behind a capability flag. */

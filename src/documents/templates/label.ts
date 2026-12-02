@@ -51,21 +51,39 @@ export function courierParts(label: Pick<LabelData, "courierCode" | "courierName
 /** Query parameters that grant access to an order page; never printed on a parcel. */
 const SECRET_PARAMS = ["t", "token", "access_token", "key", "sig", "signature"];
 
-/**
- * The link behind the sticker's tracking QR. A parcel passes through many hands, so it must be public: the carrier's
- * tracking page when the carrier gave one, else the order page with any access token removed (FaRaQueen printed the
- * lookup form with the code filled in, never the token link).
- */
-export function publicTrackingUrl(order: Pick<OrderDocumentData, "trackingPageUrl">, label: Pick<LabelData, "trackingUrl"> | null | undefined): string | null {
-	if (label?.trackingUrl) return label.trackingUrl;
-	if (!order.trackingPageUrl) return null;
+/** Removes any access token from a link; null when it is not a URL. */
+function withoutSecrets(url: string): string | null {
 	try {
-		const u = new URL(order.trackingPageUrl);
+		const u = new URL(url);
 		for (const p of SECRET_PARAMS) u.searchParams.delete(p);
 		return u.toString();
 	} catch {
 		return null;
 	}
+}
+
+/**
+ * The link behind the tracking QR on stickers, slips and invoices. A parcel passes through many hands, so it must be
+ * public: core's `publicTrackingUrl` (the store's order lookup with the code filled in, contracts 0.3), else the
+ * carrier's tracking page, else the order page with any access token removed (a core before 0.3). FaRaQueen printed
+ * the lookup form with the code filled in, never the token link.
+ */
+export function publicTrackingUrl(order: Pick<OrderDocumentData, "trackingPageUrl" | "publicTrackingUrl">, label: Pick<LabelData, "trackingUrl"> | null | undefined): string | null {
+	const store = order.publicTrackingUrl ? withoutSecrets(order.publicTrackingUrl) : null;
+	if (store) return store;
+	if (label?.trackingUrl) return label.trackingUrl;
+	return order.trackingPageUrl ? withoutSecrets(order.trackingPageUrl) : null;
+}
+
+/**
+ * Courier and service for the sticker band and the invoice: the carrier's label data once booked, else the courier
+ * the buyer chose at checkout (contracts 0.3 `OrderDocumentData.courier`), so a packing slip says "JNE Reguler" too.
+ */
+export function orderCourier(order: Pick<OrderDocumentData, "courier">, label: Pick<LabelData, "courierCode" | "courierName" | "serviceName" | "serviceCode"> | null | undefined) {
+	if (label) return courierParts(label);
+	const c = order.courier;
+	if (!c) return { name: "", service: "" };
+	return courierParts({ courierCode: c.code, courierName: COURIER_NAMES[c.code.toLowerCase()] ?? "", serviceName: c.label, serviceCode: c.serviceCode });
 }
 
 /** Up to this many item rows are rendered; the page's fit step hides the ones that do not fit and counts them. */
@@ -153,7 +171,7 @@ export function renderLabel(data: { order: OrderDocumentData; shipment?: Shipmen
 	const waybill = label?.waybill ?? "";
 	const barcodeValue = label ? label.barcode?.value || waybill : "";
 	const inner = sheet.docW - 8; // 3 mm padding each side, less a hair for rounding
-	const { name: courierName, service } = courierParts(data.shipment?.label ?? null);
+	const { name: courierName, service } = orderCourier(order, data.shipment?.label ?? null);
 	const totalQty = order.lines.reduce((s, l) => s + l.quantity, 0);
 	const grams = label?.weightGrams ?? order.totalWeightGrams;
 	const previous = Math.max(opts.previousPrints ?? 0, data.shipment?.previousPrints ?? 0);

@@ -18,7 +18,7 @@ export * from "./format.js";
 export * from "./paper.js";
 export * from "./page.js";
 export * from "./templates/index.js";
-export { courierParts, publicTrackingUrl, renderLabel, labelCss } from "./templates/label.js";
+export { courierParts, orderCourier, publicTrackingUrl, renderLabel, labelCss } from "./templates/label.js";
 export { renderInvoice, invoiceCss } from "./templates/invoice.js";
 export { pickList, renderPackingList, packingCss, type PickRow } from "./templates/packing.js";
 export { renderTestSheet, testSheetCss, TEST_BARCODE } from "./templates/test-sheet.js";

@@ -4,7 +4,7 @@
  * It registers the built-in document templates and the queue's event subscription in the shared commerce registry
  * (core's dispatcher delivers order.paid and shipment.booked from its outbox), exposes the PrintStation for other
  * plugins, and wires the private admin API behind EmDash's login. The station never calls a carrier: label data comes
- * from core's OrderDocumentSource.
+ * from core's OrderDocumentSource, and printed documents go back to core through its `recordPrint`, server side.
  */
 import { definePlugin } from "emdash";
 import { registry, subscribe, type OrderDocumentSource, type PrintStation } from "emdash-niaga-commerce-contracts";
@@ -30,7 +30,7 @@ export function createPlugin(options: NiagaAutoprintOptions = {}) {
 	configureHost(options);
 	registerBuiltinTemplates();
 	if (!registry().subscriptions.some((s) => s.subscriber === SUBSCRIBER_ID)) subscribe(printSubscription(readyDb));
-	(globalThis as unknown as Record<symbol, PrintStation>)[STATION_KEY] = createPrintStation({ db: readyDb, source });
+	(globalThis as unknown as Record<symbol, PrintStation>)[STATION_KEY] = createPrintStation({ db: readyDb, source, reportToCore: () => hostOptions().reportToCore !== false });
 	const routes = createRoutes({ db: readyDb, source, options: hostOptions, env: workerEnv });
 	return definePlugin({
 		id: PLUGIN_ID,

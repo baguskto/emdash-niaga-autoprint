@@ -9,6 +9,7 @@
 import type { DocumentKind, OrderDocumentSource, PaperSize } from "emdash-niaga-commerce-contracts";
 import { PluginRouteError } from "emdash";
 import type { Db } from "./db.js";
+import { canReport, reportPrinted } from "./core.js";
 import { buildDocuments, type BuildResult } from "./documents/index.js";
 import { isPaperSize, KIND_SIZES, LABEL_SIZES } from "./documents/paper.js";
 import { t } from "./i18n/index.js";
@@ -67,7 +68,7 @@ const docLocale = (o: NiagaAutoprintOptions) => ({ locale: o.locale ?? DEFAULTS.
 
 function capabilities(deps: RouteDeps) {
 	const o = deps.options();
-	return { browser: true, printnode: !!o.printnode?.enabled, reportToCore: o.reportToCore !== false, source: !!deps.source() };
+	return { browser: true, printnode: !!o.printnode?.enabled, reportToCore: o.reportToCore !== false && canReport(deps.source()), source: !!deps.source() };
 }
 
 /** Builds the document for a claimed or reprinted job, with the copy number the station knows. */
@@ -152,7 +153,7 @@ export function createRoutes(deps: RouteDeps) {
 			deps,
 		),
 
-		/** The page reports back after it sent a job to the printer, or could not. */
+		/** The page reports back after it sent a job to the printer, or could not. A printed job is reported to core here. */
 		"station/complete": route(
 			["POST"],
 			async (d, me, _q, b) => {
@@ -160,7 +161,8 @@ export function createRoutes(deps: RouteDeps) {
 				if (!jobId) throw bad(me, "jobId");
 				const r = await completeJob(await d.db(), jobId, { ok: !!b.ok, ...(b.error ? { error: str(b.error) } : {}) });
 				if (!r.ok) throw new PluginRouteError(r.error === "not_found" ? "NOT_FOUND" : "CONFLICT", t(me.locale, r.error === "not_found" ? "error.not_found" : "error.closed"), r.error === "not_found" ? 404 : 409);
-				return { ok: true, job: r.job };
+				const core = r.job.status === "printed" ? await reportPrinted(d.source(), r.job, d.options().reportToCore !== false) : null;
+				return { ok: true, job: r.job, core };
 			},
 			deps,
 		),
@@ -203,7 +205,10 @@ export function createRoutes(deps: RouteDeps) {
 			deps,
 		),
 
-		/** The print page records what it printed by hand when the print starts; the next label copy says REPRINT. */
+		/**
+		 * The print page records what it printed by hand when the print starts; the next label copy says REPRINT. Each
+		 * document is reported to core too, so the order moves on without a browser call to core's admin API.
+		 */
 		"print/record": route(
 			["POST"],
 			async (d, me, _q, b) => {
@@ -217,7 +222,10 @@ export function createRoutes(deps: RouteDeps) {
 					clean.push({ kind, orderId: x.orderId ? str(x.orderId) : null, orderCode: x.orderCode ? str(x.orderCode) : null, shipmentId: x.shipmentId ? str(x.shipmentId) : null, waybill: x.waybill ? str(x.waybill) : null });
 				}
 				const jobs = await recordPrints(db, clean, { source: "manual", station: { id: s?.id ?? null, name: s?.name ?? me.email, paper: isPaperSize(b.size) ? b.size : null }, actor: me.email });
-				return { recorded: jobs.length, jobs };
+				const report = d.options().reportToCore !== false;
+				const core = [];
+				for (const job of jobs) core.push(await reportPrinted(d.source(), job, report));
+				return { recorded: jobs.length, jobs, core };
 			},
 			deps,
 		),

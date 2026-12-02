@@ -98,12 +98,16 @@ describe("the station page's flow through the API", () => {
 		expect(first.job.job_key).toBe("label:101:0");
 		expect(first.html).toContain('data-code128="1612281234567890"');
 		expect(first.html).toContain("@page { size: 100mm 150mm; margin: 0; }");
-		await call("station/complete", packer, { input: { jobId: first.job.id, ok: true } });
+		// The station API closes the job and records the print in core, server side (no browser call to core).
+		expect(await call("station/complete", packer, { input: { jobId: first.job.id, ok: true } })).toMatchObject({ ok: true, core: { recorded: true, printCount: 1 } });
+		expect(source.prints).toEqual([{ orderId: "1", kind: "shipping_label", station: "Meja 1", reprint: false }]);
 		await expect(call("station/complete", packer, { input: { jobId: first.job.id, ok: true } })).rejects.toMatchObject({ status: 409 });
 
 		const second = await call<{ job: { id: number; job_key: string } }>("station/claim", packer, { input: { stationId: s.id } });
 		expect(second.job.job_key).toBe("label:102:0");
-		await call("station/complete", packer, { input: { jobId: second.job.id, ok: false, error: "Printer offline" } });
+		// A failed print is not reported.
+		expect(await call("station/complete", packer, { input: { jobId: second.job.id, ok: false, error: "Printer offline" } })).toMatchObject({ core: null });
+		expect(source.prints).toHaveLength(1);
 		expect(await call("station/claim", packer, { input: { stationId: s.id } })).toEqual({ job: null });
 
 		// Pause stops claims; slips on prints order 3's packing slip.
@@ -148,7 +152,8 @@ describe("the station page's flow through the API", () => {
 		// Label 101 printed once (the reprint was claimed, never confirmed): the page builds copy 2.
 		expect(res.html).toContain("CETAK ULANG ke-2");
 		const rec = await call<{ recorded: number; jobs: { job_key: string; source: string }[] }>("print/record", packer, { input: { documents: res.documents.map((d) => ({ kind: "shipping_label", ...d })), size: "A4-4up" } });
-		expect(rec).toMatchObject({ recorded: 1, jobs: [{ job_key: "label:101:2", source: "manual" }] });
+		expect(rec).toMatchObject({ recorded: 1, jobs: [{ job_key: "label:101:2", source: "manual" }], core: [{ recorded: true }] });
+		expect(source.prints.at(-1)).toEqual({ orderId: "1", kind: "shipping_label", station: packer.email, reprint: true });
 		await expect(call("document", packer, { query: "?kind=bogus" })).rejects.toMatchObject({ status: 400 });
 		await expect(call("document", packer, { query: "?kind=invoice&size=100x150mm&ids=1" })).rejects.toMatchObject({ status: 400 });
 	});

@@ -19,7 +19,6 @@ import { documentReady } from "../documents/page.js";
 
 export const PLUGIN_BASE = "/_emdash/api/plugins/niaga-autoprint/";
 export const ADMIN_BASE = "/_emdash/admin/plugins/niaga-autoprint";
-export const CORE_BASE = "/_emdash/api/plugins/niaga-commerce/";
 
 export class ApiError extends Error {
 	constructor(

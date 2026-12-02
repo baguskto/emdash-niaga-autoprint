@@ -1,5 +1,5 @@
 /**
- * Integration with the commerce core (emdash-niaga-commerce 0.1.0, from GitHub until it is on npm) and its mock
+ * Integration with the commerce core (emdash-niaga-commerce 0.1.1, from GitHub until it is on npm) and its mock
  * providers, on core's own schema: checkout, payment, courier booking and cancel happen in core; core's outbox
  * dispatcher delivers order.paid and shipment.booked to the station's subscription; the station claims and renders
  * the label through core's OrderDocumentSource, and the barcodes on it scan at 203 dpi. The station never calls the
@@ -7,13 +7,13 @@
  */
 import { registerPaymentProvider, registerShippingProvider, registry, type ShippingProvider } from "emdash-niaga-commerce-contracts";
 import { createFakeRuntime, MockPaymentProvider, MockShippingProvider, resetRegistry } from "emdash-niaga-commerce-contracts/testing";
-import { bind, bookShipment, cancelShipment, createDocumentSource, deepMerge, DEFAULT_SETTINGS, dispatchEvents, markOrderPaid, placeOrder, recordLabelPrint, type StoreSettings } from "emdash-niaga-commerce/server";
+import { bind, bookShipment, cancelShipment, createDocumentSource, deepMerge, DEFAULT_SETTINGS, dispatchEvents, markOrderPaid, placeOrder, type StoreSettings } from "emdash-niaga-commerce/server";
 import { createTestDb } from "emdash-niaga-commerce/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { all, first, type Db } from "../src/db.js";
 import { buildDocuments } from "../src/documents/index.js";
 import { claimNext, completeJob, labelPrints, migrate, pending, saveStation } from "../src/queue/index.js";
-import { printSubscription } from "../src/station.js";
+import { createPrintStation, printSubscription } from "../src/station.js";
 import { barcodesIn, scan } from "./support/scan.js";
 
 const NOW = "2026-11-28T03:00:00.000Z";
@@ -144,21 +144,43 @@ describe("with emdash-niaga-commerce and its mock providers", () => {
 		expect(w.labelCalls()).toBe(1);
 	});
 
-	it("core's printed mark and the station's own count both feed the reprint marker", async () => {
+	it("a printed label is recorded in core server side, so core's work queue and both reprint counts agree", async () => {
 		const w = await world();
 		const a = await w.paidOrder();
 		const booking = await bookShipment(w.db, w.ship, a.orderId, w.ctx);
 		const shipmentId = (booking as { shipmentId: number }).shipmentId;
 		await w.dispatch();
-		const station = await saveStation(w.db, { id: "s", name: "S", since: NOW });
-		const job = (await claimNext(w.db, { station }))!;
-		await completeJob(w.db, job.id, { ok: true });
-		// The station page tells core (orders/action printed), which calls recordLabelPrint.
-		await recordLabelPrint(w.db, shipmentId, NOW);
+		const station = createPrintStation({ db: async () => w.db, source: () => w.source });
+		const meja = await saveStation(w.db, { name: "Meja packing", since: NOW });
+		const job = (await station.claimNext(meja.id, { includeSlips: false }))!;
+		expect(job).toMatchObject({ kind: "shipping_label", orderId: String(a.orderId) });
+		expect(await first(w.db, "SELECT label_printed_at, label_print_count FROM niaga_shipments WHERE id = ?", shipmentId)).toEqual({ label_printed_at: null, label_print_count: 0 });
+		// The PrintStation closes the job and calls core's recordPrint: no browser, no admin API.
+		await station.complete(job.id, { ok: true });
+		expect(await first(w.db, "SELECT label_print_count FROM niaga_shipments WHERE id = ?", shipmentId)).toEqual({ label_print_count: 1 });
+		expect(await first(w.db, "SELECT status FROM niaga_orders WHERE id = ?", a.orderId)).toEqual({ status: "ready_to_ship" });
+		expect((await all<{ message: string }>(w.db, "SELECT message FROM niaga_order_events WHERE type = 'label_printed'")).map((e) => e.message)).toEqual(["Label dicetak (Meja packing)"]);
 		const counts = await labelPrints(w.db, [String(shipmentId)]);
 		const doc = await buildDocuments(w.source, { kind: "shipping_label", orderIds: [String(a.orderId)], locale: "id-ID", timeZone: "Asia/Jakarta", stationPrints: counts });
 		expect(doc.documents[0]?.previousPrints).toBe(1);
 		expect(doc.html).toContain("CETAK ULANG ke-2");
+		// A packer reprints by hand: core counts the second copy as a reprint.
+		await station.recordManualPrint("shipping_label", [String(a.orderId)], "packer@example.com");
+		expect(await first(w.db, "SELECT label_print_count FROM niaga_shipments WHERE id = ?", shipmentId)).toEqual({ label_print_count: 2 });
+		expect((await all<{ message: string }>(w.db, "SELECT message FROM niaga_order_events WHERE type = 'label_printed' ORDER BY id")).map((e) => e.message)).toEqual([
+			"Label dicetak (Meja packing)",
+			"Label dicetak ulang, salinan ke-2 (packer@example.com)",
+		]);
+	});
+
+	it("the order documents carry core's public tracking link and the courier the buyer chose", async () => {
+		const w = await world();
+		const a = await w.paidOrder();
+		await w.dispatch();
+		const slip = await buildDocuments(w.source, { kind: "packing_slip", orderIds: [String(a.orderId)], locale: "id-ID", timeZone: "Asia/Jakarta", now: NOW });
+		const qrs = barcodesIn(slip.html).filter((b) => b.kind === "qr").map((b) => b.value);
+		expect(qrs).toEqual([`https://toko.example/orders/${a.code}`]);
+		expect(slip.html.replace(/<[^>]+>/g, " ")).toMatch(/JNE\s+Reguler/);
 	});
 
 	it("a cancelled booking leaves the queue before any station prints it", async () => {

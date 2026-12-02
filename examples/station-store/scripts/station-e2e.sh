@@ -55,7 +55,11 @@ CLAIM=$(post "$P/station/claim" "$S_BODY")
 JOB=$(printf '%s' "$CLAIM" | jq_ 'd=>d.data.job.id')
 check "claim returns a label page" "$(printf '%s' "$CLAIM" | jq_ 'd=>d.data.job.job_key.endsWith(":0")&&d.data.html.includes("data-code128=\"MOCK")&&d.data.html.includes("@page { size: 100mm 150mm")')" true
 DONE=$(printf '{"jobId":%s,"ok":true}' "$JOB")
-check "close the job" "$(post "$P/station/complete" "$DONE" | jq_ 'd=>d.data.job.status')" printed
+CLOSED=$(post "$P/station/complete" "$DONE")
+check "close the job" "$(printf '%s' "$CLOSED" | jq_ 'd=>d.data.job.status')" printed
+check "core recorded the print, server side" "$(printf '%s' "$CLOSED" | jq_ 'd=>d.data.core.recorded+"/"+d.data.core.printCount')" "true/1"
+JOB_ORDER=$(printf '%s' "$CLOSED" | jq_ 'd=>d.data.job.order_id')
+check "core's next step is hand over" "$(admin "$CORE/order?id=$JOB_ORDER" | jq_ 'd=>d.data.next')" handover
 check "closing it again is refused" "$(status "$P/station/complete" "$DONE")" 409
 JOB2=$(post "$P/station/claim" "$S_BODY" | jq_ 'd=>d.data.job.id')
 check "second label claimed" "$([ "$JOB2" != "$JOB" ] && [ "$JOB2" != ERR ] && echo yes)" yes
