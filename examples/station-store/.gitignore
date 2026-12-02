@@ -1,0 +1,7 @@
+.astro/
+.wrangler/
+.emdash/
+emdash-env.d.ts
+node_modules/
+dist/
+.dev.vars

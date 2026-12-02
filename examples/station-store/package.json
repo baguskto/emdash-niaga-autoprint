@@ -1,0 +1,28 @@
+{
+	"name": "niaga-station-store",
+	"private": true,
+	"type": "module",
+	"description": "An EmDash site running Niaga commerce with mock providers and the Niaga Autoprint station.",
+	"scripts": {
+		"setup": "node scripts/setup.mjs",
+		"dev": "node scripts/setup.mjs && astro dev --port 4420",
+		"build": "astro build",
+		"preview": "astro preview --port 4421"
+	},
+	"dependencies": {
+		"@astrojs/cloudflare": "14.4.10",
+		"@astrojs/react": "7.1.9",
+		"@emdash-cms/cloudflare": "1.7.0",
+		"astro": "7.4.14",
+		"emdash": "1.7.0",
+		"emdash-niaga-autoprint": "file:../..",
+		"emdash-niaga-commerce": "github:baguskto/emdash-niaga-commerce#46a8405dd777a5e2a8d03e563481415c6c90bce1&path:packages/core",
+		"emdash-niaga-commerce-contracts": "^0.2.0",
+		"react": "19.2.4",
+		"react-dom": "19.2.4"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "^5.20261128.1",
+		"wrangler": "4.170.0"
+	}
+}
