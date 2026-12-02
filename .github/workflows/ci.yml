@@ -13,6 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+      # pnpm builds the commerce core from GitHub inside its store. The action's default store sits under a
+      # node_modules path, where TypeScript treats the core's own sources as library files and its build fails
+      # (TS2883), so keep the store elsewhere.
+      - name: pnpm store outside node_modules
+        run: pnpm config set store-dir "$HOME/.pnpm-store"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
