@@ -31,11 +31,11 @@ importers:
         specifier: 1.7.0
         version: 1.7.0(@astrojs/react@7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))(@atcute/cbor@2.3.8(@atcute/cid@2.5.0))(@atcute/cid@2.5.0)(@atcute/identity@2.0.2(@atcute/lexicons@2.1.1)(typescript@6.0.3))(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(astro@7.4.13(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(date-fns@4.4.0)(echarts@6.1.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@6.0.3)
       emdash-niaga-commerce:
-        specifier: github:baguskto/emdash-niaga-commerce#16690e92a34e58edf67e85fd33b9a15b348a3136&path:packages/core
-        version: https://codeload.github.com/baguskto/emdash-niaga-commerce/tar.gz/16690e92a34e58edf67e85fd33b9a15b348a3136#path:packages/core(83da58fabc23e402a396a4b021103769)
+        specifier: ^0.1.1
+        version: 0.1.1(astro@7.4.13(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(emdash-niaga-commerce-contracts@0.3.0)(emdash@1.7.0(@astrojs/react@7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))(@atcute/cbor@2.3.8(@atcute/cid@2.5.0))(@atcute/cid@2.5.0)(@atcute/identity@2.0.2(@atcute/lexicons@2.1.1)(typescript@6.0.3))(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(astro@7.4.13(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(date-fns@4.4.0)(echarts@6.1.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@6.0.3))(react@19.2.4)
       emdash-niaga-commerce-contracts:
-        specifier: github:baguskto/emdash-niaga-commerce#16690e92a34e58edf67e85fd33b9a15b348a3136&path:packages/contracts
-        version: https://codeload.github.com/baguskto/emdash-niaga-commerce/tar.gz/16690e92a34e58edf67e85fd33b9a15b348a3136#path:packages/contracts
+        specifier: ^0.3.0
+        version: 0.3.0
       playwright-core:
         specifier: ^1.65.2
         version: 1.65.2
@@ -2105,14 +2105,12 @@ packages:
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
 
-  emdash-niaga-commerce-contracts@https://codeload.github.com/baguskto/emdash-niaga-commerce/tar.gz/16690e92a34e58edf67e85fd33b9a15b348a3136#path:packages/contracts:
-    resolution: {gitHosted: true, integrity: sha512-AEBegOBqni3fwicf3cTE/EV7HGr+esaZfRDh4/Q2BUg8u9K7iQKvnWusQM074lD8QSoX4vmj7BYd8dx9w8Ct/Q==, path: packages/contracts, tarball: https://codeload.github.com/baguskto/emdash-niaga-commerce/tar.gz/16690e92a34e58edf67e85fd33b9a15b348a3136}
-    version: 0.3.0
+  emdash-niaga-commerce-contracts@0.3.0:
+    resolution: {integrity: sha512-kGpkRKvneaTLXyftrOGevW7bNGnrfnBLnwx9P1FTvwW6Zts8PVgK6uAoNJPm8OJXYw2LqtI+tJaFKwVOrhpwwA==}
     engines: {node: '>=22'}
 
-  emdash-niaga-commerce@https://codeload.github.com/baguskto/emdash-niaga-commerce/tar.gz/16690e92a34e58edf67e85fd33b9a15b348a3136#path:packages/core:
-    resolution: {gitHosted: true, integrity: sha512-AEBegOBqni3fwicf3cTE/EV7HGr+esaZfRDh4/Q2BUg8u9K7iQKvnWusQM074lD8QSoX4vmj7BYd8dx9w8Ct/Q==, path: packages/core, tarball: https://codeload.github.com/baguskto/emdash-niaga-commerce/tar.gz/16690e92a34e58edf67e85fd33b9a15b348a3136}
-    version: 0.1.1
+  emdash-niaga-commerce@0.1.1:
+    resolution: {integrity: sha512-TtRgRZmj3H6zpqzsGBwQ2LEfKk2ixVQCzarz2XKWV8BQHpLBg10yvGHozg/ZFy+ttRLfx16b+k1Q4D6ZJV/uOg==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -5550,13 +5548,13 @@ snapshots:
 
   ee-first@1.1.1: {}
 
-  emdash-niaga-commerce-contracts@https://codeload.github.com/baguskto/emdash-niaga-commerce/tar.gz/16690e92a34e58edf67e85fd33b9a15b348a3136#path:packages/contracts: {}
+  emdash-niaga-commerce-contracts@0.3.0: {}
 
-  emdash-niaga-commerce@https://codeload.github.com/baguskto/emdash-niaga-commerce/tar.gz/16690e92a34e58edf67e85fd33b9a15b348a3136#path:packages/core(83da58fabc23e402a396a4b021103769):
+  emdash-niaga-commerce@0.1.1(astro@7.4.13(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(emdash-niaga-commerce-contracts@0.3.0)(emdash@1.7.0(@astrojs/react@7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))(@atcute/cbor@2.3.8(@atcute/cid@2.5.0))(@atcute/cid@2.5.0)(@atcute/identity@2.0.2(@atcute/lexicons@2.1.1)(typescript@6.0.3))(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(astro@7.4.13(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(date-fns@4.4.0)(echarts@6.1.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@6.0.3))(react@19.2.4):
     dependencies:
       astro: 7.4.13(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
       emdash: 1.7.0(@astrojs/react@7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))(@atcute/cbor@2.3.8(@atcute/cid@2.5.0))(@atcute/cid@2.5.0)(@atcute/identity@2.0.2(@atcute/lexicons@2.1.1)(typescript@6.0.3))(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(astro@7.4.13(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(date-fns@4.4.0)(echarts@6.1.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@6.0.3)
-      emdash-niaga-commerce-contracts: https://codeload.github.com/baguskto/emdash-niaga-commerce/tar.gz/16690e92a34e58edf67e85fd33b9a15b348a3136#path:packages/contracts
+      emdash-niaga-commerce-contracts: 0.3.0
       pdf-lib: 1.17.1
     optionalDependencies:
       react: 19.2.4
